@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>qa-guardian</title>
+<style>
+body{margin:0;background:#0d1117;color:#e6edf3;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;line-height:1.6}
+main{max-width:860px;margin:0 auto;padding:48px 24px}
+h1{font-size:2rem;margin:0 0 8px}
+.desc{color:#9da7b3;font-size:1.1rem;margin:0 0 8px}
+.forknote{background:#1c2129;border:1px solid #30363d;border-radius:8px;padding:10px 14px;color:#9da7b3;font-size:.9rem;margin:16px 0}
+.forknote a{color:#6ea8fe}
+article{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:24px 28px;margin-top:20px}
+article h1,article h2,article h3{margin-top:1.2em}
+article a{color:#6ea8fe}
+article img{max-width:100%}
+article pre{background:#0d1117;padding:12px;border-radius:8px;overflow-x:auto}
+article code{background:#1c2129;padding:2px 6px;border-radius:4px;font-size:.9em}
+article pre code{background:none;padding:0}
+footer{margin-top:28px;font-size:.95rem}
+footer a{color:#6ea8fe;text-decoration:none;border:1px solid #30363d;border-radius:8px;padding:10px 16px;display:inline-block}
+</style></head><body><main>
+<h1>qa-guardian</h1>
+<p class="desc">Open-source CLI for website testing, accessibility checks, API smoke tests, and </p>
+<div class="forknote">This is a fork of <a href="https://github.com/Muratuzun0/qa-guardian">Muratuzun0/qa-guardian</a>, kept for reference and contributions. It is not an original project.</div>
+<article><p align="center">
+  <a target="_blank" rel="noopener noreferrer" href="assets/qa-guardian-banner.png"><img src="assets/qa-guardian-banner.png" alt="QA Guardian banner with illustrative terminal output" style="max-width: 100%;"></a>
+</p>
+<h1 align="center">QA Guardian</h1>
+<p align="center">Check a running web app before deployment. Compare findings against a local baseline and gate CI on new regressions.</p>
+<p align="center">
+  <a href="https://github.com/Muratuzun0/qa-guardian/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Muratuzun0/qa-guardian/actions/workflows/ci.yml/badge.svg" style="max-width: 100%;"></a>
+  <a href="https://www.npmjs.com/package/@muratuzun0/qa-guardian" rel="nofollow"><img alt="npm version" src="https://camo.githubusercontent.com/9afa0d366dcbf76be7df0fa7255cc70519e5eebbba9543214a9c550b423eaec8/68747470733a2f2f696d672e736869656c64732e696f2f6e706d2f762f406d75726174757a756e302f71612d677561726469616e" data-canonical-src="https://img.shields.io/npm/v/@muratuzun0/qa-guardian" style="max-width: 100%;"></a>
+  <a href="#requirements"><img alt="Node.js 22 and 24" src="https://camo.githubusercontent.com/236304f9c4c7f320f1bd6f7fe75d6e2cab9870392f2547ea68a18844bf8b19f9/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f4e6f64652e6a732d323225323025374325323032342d333735613362" data-canonical-src="https://img.shields.io/badge/Node.js-22%20%7C%2024-375a3b" style="max-width: 100%;"></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://camo.githubusercontent.com/25f22433216f57b7e8ab05cd38038bf35055fcebc89a3139af90122b9342a7b0/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f6c6963656e73652d4d49542d626c7565" data-canonical-src="https://img.shields.io/badge/license-MIT-blue" style="max-width: 100%;"></a>
+</p>
+<p><em>The banner shows illustrative terminal output.</em></p>
+<h2>Requirements</h2>
+<ul>
+<li>Node.js 22 or 24</li>
+<li>Chromium installed through Playwright for browser checks</li>
+<li>A running application or preview deployment</li>
+</ul>
+<h2>Quick start</h2>
+<p>From your application directory, install the published package and Chromium.</p>
+<div class="highlight highlight-source-shell"><pre class="notranslate">npm install --save-dev @muratuzun0/qa-guardian
+npx playwright install chromium</pre></div>
+<p>On Linux CI, use <code class="notranslate">npx playwright install --with-deps chromium</code> to install Chromium and its system dependencies. With your app running at <code class="notranslate">http://localhost:3000</code>, run a check without creating a configuration file. The CLI checks <code class="notranslate">/</code> by default. Use <code class="notranslate">--url</code> if your app is listening at a different address.</p>
+<div class="highlight highlight-source-shell"><pre class="notranslate">npx qa-guardian check
+npx qa-guardian check --url http://localhost:3000</pre></div>
+<p>Run <code class="notranslate">init</code> in the application directory to create <code class="notranslate">qa-guardian.config.json</code>. Edit the routes to match your application. API checks run only for endpoints you configure.</p>
+<div class="highlight highlight-source-shell"><pre class="notranslate">npx qa-guardian init
+npx qa-guardian check</pre></div>
+<h2>What it checks</h2>
+<markdown-accessiblity-table><table role="table">
+<thead>
+<tr>
+<th>Check</th>
+<th>What you get</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pages and links</td>
+<td>Response status and rendered link findings from configured pages.</td>
+</tr>
+<tr>
+<td>Accessibility</td>
+<td>axe rules, affected selectors, and remediation guidance.</td>
+</tr>
+<tr>
+<td>API smoke tests</td>
+<td>Expected statuses and JSON value assertions for configured endpoints.</td>
+</tr>
+<tr>
+<td>Regression Guard</td>
+<td>New, resolved, unchanged, and unverified findings against a local baseline.</td>
+</tr>
+<tr>
+<td>API security expectations</td>
+<td>Opt-in status, header, disclosure, and JWT policy checks. Available from source on this branch.</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p>Use Playwright directly when you need to sign in, script a specific user journey, or inspect a page after an interaction. QA Guardian combines bounded checks of a running preview into one terminal or JSON report.</p>
+<h2>Try the React demo</h2>
+<p>This community workshop site starts with a missing image alternative and a broken recording link. The second scenario fixes the decorative image with <code class="notranslate">alt=""</code> and adds a new broken link to a partner guide. The recording link stays broken.</p>
+<p>From a checkout of this repository, run the demo with the published CLI pinned to <code class="notranslate">0.1.0</code>.</p>
+<div class="highlight highlight-source-shell"><pre class="notranslate"><span class="pl-c1">cd</span> examples/react-launch
+npm ci
+npx playwright install chromium
+npm run demo</pre></div>
+<p>The demo saves a real baseline with <code class="notranslate">check --save-baseline</code>, then compares the revised site with <code class="notranslate">check --baseline</code>. It prints this summary from the CLI’s JSON reports.</p>
+<pre lang="text" class="notranslate"><code class="notranslate">Baseline (exit 1)
+  accessibility /: image-alt
+  links /workshop-recording: Link returned HTTP 404.
+Comparison (exit 1)
+  new: links /partner-guide: Link returned HTTP 404.
+  resolved: accessibility /: image-alt
+  unchanged: links /workshop-recording: Link returned HTTP 404.
+</code></pre>
+<p>The CLI’s comparison exits 1 because the new link fails the threshold. The demo script exits 0 when the expected findings match. For a manual run and full terminal output, follow the <a href="examples/react-launch/README.md">React demo walkthrough</a>.</p>
+<h2>API security checks</h2>
+<p>Use <code class="notranslate">qa-guardian security --config qa-guardian.config.json</code> to check explicitly authorized API scenarios without starting browser checks. The currently published v0.1.0 package predates this command.</p>
+<markdown-accessiblity-table><table role="table">
+<thead>
+<tr>
+<th>Area</th>
+<th>What the security run checks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Access control</td>
+<td>Declared status for a fixed resource and an explicitly supplied test identity.</td>
+</tr>
+<tr>
+<td>Token policy</td>
+<td>JWT issuer, audience, time claims, and optional signature verification with a pinned RSA public key.</td>
+</tr>
+<tr>
+<td>CORS, headers, cookies</td>
+<td>Observed origin, method and header policy, sensitive caching, and configured cookie attributes.</td>
+</tr>
+<tr>
+<td>Disclosure</td>
+<td>Configured JSON fields and optional markers for server diagnostics and private keys.</td>
+</tr>
+<tr>
+<td>Rate limiting</td>
+<td>Observed backoff and quota headers. Requests stop at the first 429.</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p>The <a href="docs/security-checks.md#run-the-local-fixture">local fixture</a> produced these lines from the terminal report:</p>
+<pre lang="text" class="notranslate"><code class="notranslate">  debug:origin-policy (cors, observed)
+  debug:diagnostic-disclosure (disclosure, heuristic)
+  debug:sensitive-field (disclosure, observed)
+2 passed, 3 failed, 0 skipped, 0 execution errors (exit 1)
+</code></pre>
+<p>The checks apply declared response policies. They do not establish exploitability or OWASP compliance. <a href="docs/security-checks.md">Configuration and safety limits</a></p>
+<h2>Configure the checks</h2>
+<p>Save this example as <code class="notranslate">qa-guardian.config.json</code> and replace the routes and API assertion with ones your application serves.</p>
+<div class="highlight highlight-source-json"><pre class="notranslate">{
+  <span class="pl-ent">"baseUrl"</span>: <span class="pl-s"><span class="pl-pds">"</span>http://localhost:3000<span class="pl-pds">"</span></span>,
+  <span class="pl-ent">"routes"</span>: [<span class="pl-s"><span class="pl-pds">"</span>/<span class="pl-pds">"</span></span>, <span class="pl-s"><span class="pl-pds">"</span>/about<span class="pl-pds">"</span></span>],
+  <span class="pl-ent">"checks"</span>: {
+    <span class="pl-ent">"pages"</span>: <span class="pl-c1">true</span>,
+    <span class="pl-ent">"links"</span>: <span class="pl-c1">true</span>,
+    <span class="pl-ent">"accessibility"</span>: <span class="pl-c1">true</span>,
+    <span class="pl-ent">"api"</span>: <span class="pl-c1">true</span>
+  },
+  <span class="pl-ent">"timeoutMs"</span>: <span class="pl-c1">10000</span>,
+  <span class="pl-ent">"links"</span>: {
+    <span class="pl-ent">"externalOrigins"</span>: [],
+    <span class="pl-ent">"concurrency"</span>: <span class="pl-c1">4</span>,
+    <span class="pl-ent">"maxLinksPerPage"</span>: <span class="pl-c1">100</span>,
+    <span class="pl-ent">"checkFragments"</span>: <span class="pl-c1">true</span>
+  },
+  <span class="pl-ent">"browser"</span>: { <span class="pl-ent">"headless"</span>: <span class="pl-c1">true</span> },
+  <span class="pl-ent">"api"</span>: [
+    {
+      <span class="pl-ent">"path"</span>: <span class="pl-s"><span class="pl-pds">"</span>/api/health<span class="pl-pds">"</span></span>,
+      <span class="pl-ent">"method"</span>: <span class="pl-s"><span class="pl-pds">"</span>GET<span class="pl-pds">"</span></span>,
+      <span class="pl-ent">"expectedStatus"</span>: <span class="pl-c1">200</span>,
+      <span class="pl-ent">"assertions"</span>: [{ <span class="pl-ent">"path"</span>: [<span class="pl-s"><span class="pl-pds">"</span>status<span class="pl-pds">"</span></span>], <span class="pl-ent">"equals"</span>: <span class="pl-s"><span class="pl-pds">"</span>ok<span class="pl-pds">"</span></span> }]
+    }
+  ],
+  <span class="pl-ent">"allowUnsafeMethods"</span>: <span class="pl-c1">false</span>,
+  <span class="pl-ent">"reportDir"</span>: <span class="pl-s"><span class="pl-pds">"</span>qa-guardian-reports<span class="pl-pds">"</span></span>,
+  <span class="pl-ent">"failOn"</span>: <span class="pl-s"><span class="pl-pds">"</span>error<span class="pl-pds">"</span></span>
+}</pre></div>
+<p>See the <a href="docs/configuration.md">configuration reference</a> for target restrictions, API headers, and failure thresholds.</p>
+<h2>Run checks and read results</h2>
+<div class="highlight highlight-source-shell"><pre class="notranslate">npx qa-guardian check --config qa-guardian.config.json
+npx qa-guardian check --json
+npx qa-guardian --help
+npx qa-guardian --version</pre></div>
+<p>The terminal report identifies the check, affected URL, result, and duration. Accessibility findings include the axe rule identifier, impact, affected selectors, and rule guidance. Use <code class="notranslate">--json</code> to send the structured report, including severity, to standard output. Set <code class="notranslate">reportDir</code> to also write <code class="notranslate">qa-guardian-report.json</code> locally.</p>
+<markdown-accessiblity-table><table role="table">
+<thead>
+<tr>
+<th>Exit code</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>Results are below the configured failure threshold.</td>
+</tr>
+<tr>
+<td>1</td>
+<td>A check result meets the configured failure threshold.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>An execution error occurred, such as invalid configuration, a missing browser, or a report write failure.</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<h2>Catch new failures with Regression Guard</h2>
+<p>An existing app may already have failing checks. Record the current findings, review the baseline, and run the same checks with it on subsequent changes.</p>
+<div class="highlight highlight-source-shell"><pre class="notranslate">npx qa-guardian check --save-baseline
+npx qa-guardian check --baseline</pre></div>
+<p>The first command creates <code class="notranslate">.qa-guardian-baseline.json</code> in the working directory. It can write a baseline and still exit 1 if the run finds failures at your threshold. The second command keeps known findings visible and exits 1 only for new findings at your threshold. Execution errors still exit 2. Review baseline changes like configuration changes, and use the reviewed file in CI.</p>
+<p>See the <a href="docs/regression-guard.md">Regression Guard guide</a> for comparison rules and limitations.</p>
+<h2>Run in GitHub Actions</h2>
+<p>This workflow installs the published CLI into the consumer project and waits for the preview to answer before checking it. The example assumes your <code class="notranslate">start</code> script launches the preview on port 3000 after the build.</p>
+<div class="highlight highlight-source-yaml"><pre class="notranslate"><span class="pl-ent">name</span>: <span class="pl-s">Preview QA</span>
+<span class="pl-ent">on</span>: <span class="pl-s">[pull_request]</span>
+<span class="pl-ent">permissions</span>:
+  <span class="pl-ent">contents</span>: <span class="pl-s">read</span>
+<span class="pl-ent">jobs</span>:
+  <span class="pl-ent">check</span>:
+    <span class="pl-ent">runs-on</span>: <span class="pl-s">ubuntu-latest</span>
+    <span class="pl-ent">steps</span>:
+      - <span class="pl-ent">uses</span>: <span class="pl-s">actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd </span><span class="pl-c"><span class="pl-c">#</span> v6.0.2</span>
+        <span class="pl-ent">with</span>:
+          <span class="pl-ent">persist-credentials</span>: <span class="pl-c1">false</span>
+      - <span class="pl-ent">uses</span>: <span class="pl-s">actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 </span><span class="pl-c"><span class="pl-c">#</span> v6.2.0</span>
+        <span class="pl-ent">with</span>:
+          <span class="pl-ent">node-version</span>: <span class="pl-c1">24</span>
+      - <span class="pl-ent">run</span>: <span class="pl-s">npm ci</span>
+      - <span class="pl-ent">run</span>: <span class="pl-s">npm install --no-save --package-lock=false @muratuzun0/qa-guardian@0.1.0</span>
+      - <span class="pl-ent">run</span>: <span class="pl-s">npx playwright install --with-deps chromium</span>
+      - <span class="pl-ent">run</span>: <span class="pl-s">npm run build</span>
+      - <span class="pl-ent">shell</span>: <span class="pl-s">bash</span>
+        <span class="pl-ent">run</span>: <span class="pl-s">|</span>
+<span class="pl-s">          npm start &amp;</span>
+<span class="pl-s">          server=$!</span>
+<span class="pl-s">          trap 'kill "$server" 2&gt;/dev/null || true' EXIT</span>
+<span class="pl-s">          curl --fail --silent --show-error --retry 20 --retry-connrefused \</span>
+<span class="pl-s">            --retry-delay 1 --max-time 5 http://127.0.0.1:3000/ &gt;/dev/null</span>
+<span class="pl-s">          npx qa-guardian check --url http://127.0.0.1:3000</span></pre></div>
+<p>The repository also includes a <a href="action.yml">composite action</a>. Refer to a reviewed commit containing the action and set up Node.js first. The action installs the selected published package without requiring QA Guardian source files in the consumer checkout.</p>
+<markdown-accessiblity-table><table role="table">
+<thead>
+<tr>
+<th>Input</th>
+<th>Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="notranslate">config</code></td>
+<td>Optional JSON configuration path.</td>
+</tr>
+<tr>
+<td><code class="notranslate">url</code></td>
+<td>Optional base URL override.</td>
+</tr>
+<tr>
+<td><code class="notranslate">fail-on</code></td>
+<td>Optional <code class="notranslate">warning</code> or <code class="notranslate">error</code> threshold override.</td>
+</tr>
+<tr>
+<td><code class="notranslate">report-dir</code></td>
+<td>Optional report directory relative to the checkout.</td>
+</tr>
+<tr>
+<td><code class="notranslate">install-chromium</code></td>
+<td>Install browser dependencies unless set to <code class="notranslate">false</code>.</td>
+</tr>
+<tr>
+<td><code class="notranslate">version</code></td>
+<td>Exact published version, default <code class="notranslate">0.1.0</code>.</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p>The <code class="notranslate">exit-code</code> output records the CLI status, and a nonzero status also fails the step. When you set <code class="notranslate">report-dir</code>, collect <code class="notranslate">&lt;directory&gt;/qa-guardian-report.json</code> in a subsequent step with <code class="notranslate">if: always()</code>.</p>
+<h2>Troubleshooting</h2>
+<ul>
+<li><strong>Connection failed.</strong> Start the application, then check the URL and port from the same shell or CI runner.</li>
+<li><strong>Chromium could not start.</strong> Run the Playwright installation command for your platform. To use an existing Chromium installation, set <code class="notranslate">QA_GUARDIAN_CHROMIUM_PATH</code> to its executable. To run without Chromium, set <code class="notranslate">checks.links</code> and <code class="notranslate">checks.accessibility</code> to <code class="notranslate">false</code>.</li>
+<li><strong>A route timed out.</strong> Check that the server finished starting and serves the route directly. Increase <code class="notranslate">timeoutMs</code> for routes that legitimately take longer.</li>
+<li><strong>A report could not be written.</strong> Set a writable relative <code class="notranslate">reportDir</code> under the working directory.</li>
+<li><strong>Configuration is invalid.</strong> Fix the setting named in the error and verify that the file is JSON.</li>
+</ul>
+<h2>Limitations</h2>
+<p>QA Guardian runs checks against configured routes. It does not exercise sign-in flows, clicks, form submissions, or other user journeys. Link checks are bounded and use explicit external origins. Browser checks inspect the initial loaded page. They block cross-origin resources, WebSockets, and service workers. A page that depends on those features may render differently during a check.</p>
+<p>Automated accessibility results cover only the rules and page states that the engine can evaluate. WCAG conformance requires broader evaluation, including manual keyboard and assistive technology testing.</p>
+<h2>Develop and contribute</h2>
+<p>Run the development checks from the checkout.</p>
+<div class="highlight highlight-source-shell"><pre class="notranslate">npm ci
+npx playwright install chromium
+npm run typecheck
+npm run lint
+npm <span class="pl-c1">test</span>
+npm run build
+node dist/cli.js --help</pre></div>
+<p>Read <a href="CONTRIBUTING.md">CONTRIBUTING.md</a> for contribution guidance, <a href="SECURITY.md">SECURITY.md</a> for vulnerability reporting, and the <a href="docs/architecture.md">architecture notes</a> for scope and design decisions. The <a href="docs/roadmap.md">roadmap</a> lists small improvements that contributors can verify locally.</p>
+<h2>License</h2>
+<p><a href="LICENSE">MIT</a></p></article>
+<footer><a href="https://github.com/ZiadtahaM/qa-guardian">View on GitHub</a></footer>
+</main></body></html>
